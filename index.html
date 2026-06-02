@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CapraTech - Smart Farming Kambing Perah</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js for Dashboard Charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#10b981', // Emerald 500
+                        secondary: '#047857', // Emerald 700
+                        dark: '#1f2937', // Gray 800
+                        light: '#f3f4f6', // Gray 100
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Styles for extra polish */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        
+        .hero-bg {
+            background-image: linear-gradient(rgba(17, 24, 39, 0.7), rgba(17, 24, 39, 0.8)), url('https://images.unsplash.com/photo-1524024973431-2ad916746881?auto=format&fit=crop&q=80&w=2000');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .stat-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Sensor animation */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(1.3); opacity: 0; }
+        }
+        
+        .sensor-active::before {
+            content: '';
+            position: absolute;
+            left: -8px;
+            top: -8px;
+            right: -8px;
+            bottom: -8px;
+            border-radius: 50%;
+            background-color: #10b981;
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-800 bg-gray-50 antialiased selection:bg-primary selection:text-white">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer">
+                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-white shadow-lg">
+                        <i class="fa-solid fa-leaf text-xl"></i>
+                    </div>
+                    <span class="font-bold text-2xl tracking-tight text-white transition-colors duration-300" id="logo-text">Capra<span class="text-primary">Tech</span></span>
+                </div>
+                
+                <!-- Desktop Menu -->
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#beranda" class="text-white hover:text-primary transition font-medium text-sm nav-link">Beranda</a>
+                    <a href="#dashboard" class="text-white hover:text-primary transition font-medium text-sm nav-link">Dasbor Pintar</a>
+                    <a href="#teknologi" class="text-white hover:text-primary transition font-medium text-sm nav-link">Teknologi</a>
+                    <a href="#keunggulan" class="text-white hover:text-primary transition font-medium text-sm nav-link">Keunggulan</a>
+                    <a href="#kontak" class="bg-primary hover:bg-secondary text-white px-6 py-2.5 rounded-full font-medium transition shadow-lg shadow-primary/30">Hubungi Kami</a>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-white hover:text-primary focus:outline-none transition-colors duration-300" aria-label="Buka menu">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white shadow-xl absolute w-full border-t border-gray-100">
+            <div class="px-4 pt-2 pb-6 space-y-2">
+                <a href="#beranda" class="block px-3 py-3 rounded-md text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50 mobile-link">Beranda</a>
+                <a href="#dashboard" class="block px-3 py-3 rounded-md text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50 mobile-link">Dasbor Pintar</a>
+                <a href="#teknologi" class="block px-3 py-3 rounded-md text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50 mobile-link">Teknologi</a>
+                <a href="#keunggulan" class="block px-3 py-3 rounded-md text-base font-medium text-gray-700 hover:text-primary hover:bg-gray-50 mobile-link">Keunggulan</a>
+                <a href="#kontak" class="block mt-4 text-center px-3 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary hover:bg-secondary mobile-link">Hubungi Kami</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="beranda" class="hero-bg h-screen flex items-center relative overflow-hidden">
+        <!-- Decorative elements -->
+        <div class="absolute inset-0 bg-gradient-to-r from-gray-900/90 to-transparent"></div>
+        <div class="absolute bottom-0 left-0 w-full overflow-hidden leading-none">
+            <svg class="relative block w-full h-[100px]" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+                <path d="M321.39,56.44c58-10.79,114.16-30.13,172-41.86,82.39-16.72,168.19-17.73,250.45-.39C823.78,31,906.67,72,985.66,92.83c70.05,18.48,146.53,26.09,214.34,3V120H0V95.8C59.71,118.08,130.83,111.41,197,93.24,242.49,81.16,281.82,63.84,321.39,56.44Z" fill="#f9fafb"></path>
+            </svg>
+        </div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10 pt-20">
+            <div class="max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/20 border border-primary/30 text-primary-100 text-sm font-medium mb-6 text-white backdrop-blur-sm">
+                    <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                    Sistem Pemantauan Aktif 24/7
+                </div>
+                <h1 class="text-5xl md:text-6xl font-extrabold text-white leading-tight mb-6">
+                    Masa Depan <br/>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-green-300">Peternakan Kambing</span> <br/>
+                    Ada di Sini
+                </h1>
+                <p class="text-lg md:text-xl text-gray-300 mb-8 leading-relaxed">
+                    Integrasi IoT, AI, dan analitik data untuk memaksimalkan produksi susu kambing, memastikan kesejahteraan hewan, dan efisiensi operasional kandang.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <a href="#dashboard" class="bg-primary hover:bg-secondary text-white px-8 py-3.5 rounded-lg font-semibold text-center transition flex items-center justify-center gap-2 shadow-lg shadow-primary/40">
+                        <i class="fas fa-chart-line"></i> Lihat Dasbor
+                    </a>
+                    <a href="#teknologi" class="bg-white/10 hover:bg-white/20 text-white backdrop-blur-md border border-white/20 px-8 py-3.5 rounded-lg font-semibold text-center transition flex items-center justify-center gap-2">
+                        <i class="fas fa-info-circle"></i> Pelajari Lebih Lanjut
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Smart Dashboard Section -->
+    <section id="dashboard" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-primary font-bold tracking-wide uppercase text-sm mb-2">Real-time Monitoring</h2>
+                <h3 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Dasbor Kandang Pintar</h3>
+                <p class="text-gray-600 max-w-2xl mx-auto">Pantau kondisi lingkungan kandang dan status kesehatan kambing secara langsung dari satu layar.</p>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- Suhu -->
+                <div class="glass-panel rounded-2xl p-6 stat-card relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-red-100 rounded-bl-full -mr-4 -mt-4 opacity-50 z-0"></div>
+                    <div class="relative z-10 flex justify-between items-start">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 mb-1">Suhu Kandang</p>
+                            <h4 class="text-3xl font-bold text-gray-900" id="temp-val">26.5°C</h4>
+                            <p class="text-xs text-green-500 mt-2 flex items-center gap-1">
+                                <i class="fas fa-check-circle"></i> Optimal
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center text-red-500">
+                            <i class="fas fa-temperature-half text-xl relative sensor-active"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kelembaban -->
+                <div class="glass-panel rounded-2xl p-6 stat-card relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-blue-100 rounded-bl-full -mr-4 -mt-4 opacity-50 z-0"></div>
+                    <div class="relative z-10 flex justify-between items-start">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 mb-1">Kelembaban</p>
+                            <h4 class="text-3xl font-bold text-gray-900" id="humid-val">68%</h4>
+                            <p class="text-xs text-green-500 mt-2 flex items-center gap-1">
+                                <i class="fas fa-check-circle"></i> Normal
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-blue-500">
+                            <i class="fas fa-droplet text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Amonia -->
+                <div class="glass-panel rounded-2xl p-6 stat-card relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-yellow-100 rounded-bl-full -mr-4 -mt-4 opacity-50 z-0"></div>
+                    <div class="relative z-10 flex justify-between items-start">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 mb-1">Kadar Amonia (NH3)</p>
+                            <h4 class="text-3xl font-bold text-gray-900" id="nh3-val">12 ppm</h4>
+                            <p class="text-xs text-yellow-600 mt-2 flex items-center gap-1">
+                                <i class="fas fa-exclamation-triangle"></i> Waspada (Batas: 15ppm)
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-yellow-50 flex items-center justify-center text-yellow-600">
+                            <i class="fas fa-wind text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Produksi Susu -->
+                <div class="glass-panel rounded-2xl p-6 stat-card relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-green-100 rounded-bl-full -mr-4 -mt-4 opacity-50 z-0"></div>
+                    <div class="relative z-10 flex justify-between items-start">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500 mb-1">Produksi Susu Hari Ini</p>
+                            <h4 class="text-3xl font-bold text-gray-900">125 L</h4>
+                            <p class="text-xs text-green-500 mt-2 flex items-center gap-1">
+                                <i class="fas fa-arrow-up"></i> +5% dari kemarin
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-green-50 flex items-center justify-center text-green-500">
+                            <i class="fas fa-bottle-droplet text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Line Chart: Temp & Humid -->
+                <div class="glass-panel rounded-2xl p-6 lg:col-span-2">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="text-lg font-bold text-gray-800">Grafik Lingkungan 24 Jam Terakhir</h4>
+                        <div class="flex gap-2">
+                            <span class="inline-flex items-center gap-1 text-xs text-gray-500"><span class="w-3 h-3 rounded-full bg-red-400"></span> Suhu</span>
+                            <span class="inline-flex items-center gap-1 text-xs text-gray-500"><span class="w-3 h-3 rounded-full bg-blue-400"></span> Kelembaban</span>
+                        </div>
+                    </div>
+                    <div class="relative h-64 w-full">
+                        <canvas id="envChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Status Perangkat -->
+                <div class="glass-panel rounded-2xl p-6">
+                    <h4 class="text-lg font-bold text-gray-800 mb-4">Status Automasi</h4>
+                    <div class="space-y-4">
+                        <!-- Kipas -->
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-600">
+                                    <i class="fas fa-fan animate-spin" style="animation-duration: 3s;"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-gray-800">Kipas Exhaust</p>
+                                    <p class="text-xs text-gray-500">Otomatis (Suhu > 26°C)</p>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold">ON</span>
+                        </div>
+                        
+                        <!-- Pakan -->
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-600">
+                                    <i class="fas fa-wheat-awn"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-gray-800">Auto Feeder</p>
+                                    <p class="text-xs text-gray-500">Jadwal: 16:00 WIB</p>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-gray-200 text-gray-600 text-xs font-semibold">STANDBY</span>
+                        </div>
+
+                        <!-- Pompa Air -->
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl border border-gray-100">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-600">
+                                    <i class="fas fa-faucet-drip"></i>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-semibold text-gray-800">Tandon Air Minum</p>
+                                    <p class="text-xs text-gray-500">Level: 80%</p>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold">OK</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Section -->
+    <section id="teknologi" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row gap-12 items-center">
+                
+                <div class="lg:w-1/2">
+                    <div class="relative">
+                        <img src="https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&q=80&w=800" alt="Kambing Perah" class="rounded-2xl shadow-2xl z-10 relative">
+                        <!-- decorative shapes -->
+                        <div class="absolute -bottom-6 -right-6 w-full h-full bg-primary/10 rounded-2xl -z-0"></div>
+                        <div class="absolute -top-6 -left-6 w-32 h-32 bg-yellow-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-pulse"></div>
+                    </div>
+                </div>
+
+                <div class="lg:w-1/2">
+                    <h2 class="text-primary font-bold tracking-wide uppercase text-sm mb-2">Infrastruktur Teknologi</h2>
+                    <h3 class="text-3xl md:text-4xl font-bold text-gray-900 mb-6">Penerapan IoT dalam Peternakan Kambing</h3>
+                    <p class="text-gray-600 mb-8 leading-relaxed">
+                        Kami mengintegrasikan sensor canggih untuk mengubah peternakan tradisional menjadi ekosistem digital yang efisien dan dapat diukur.
+                    </p>
+
+                    <div class="space-y-6">
+                        <!-- Feature 1 -->
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 mt-1">
+                                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-sm">
+                                    <i class="fas fa-microchip text-xl"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="text-xl font-bold text-gray-800 mb-2">RFID Ear Tags</h4>
+                                <p class="text-gray-600">Setiap kambing dilengkapi dengan tag telinga RFID untuk melacak riwayat kesehatan, vaksinasi, dan data produksi susu secara individual.</p>
+                            </div>
+                        </div>
+
+                        <!-- Feature 2 -->
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 mt-1">
+                                <div class="w-12 h-12 rounded-xl bg-green-50 text-green-600 flex items-center justify-center shadow-sm">
+                                    <i class="fas fa-network-wired text-xl"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="text-xl font-bold text-gray-800 mb-2">Wireless Sensor Network (WSN)</h4>
+                                <p class="text-gray-600">Jaringan sensor nirkabel tersebar di seluruh kandang untuk memantau iklim mikro (suhu, kelembaban, gas amonia) secara real-time.</p>
+                            </div>
+                        </div>
+
+                        <!-- Feature 3 -->
+                        <div class="flex gap-4">
+                            <div class="flex-shrink-0 mt-1">
+                                <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center shadow-sm">
+                                    <i class="fas fa-robot text-xl"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="text-xl font-bold text-gray-800 mb-2">Automasi &amp; Kontrol</h4>
+                                <p class="text-gray-600">Aktuator yang terhubung ke sistem pintar dapat menghidupkan kipas, menyemprotkan kabut air (misting), atau mengatur pemberian pakan secara otomatis.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Keunggulan Section -->
+    <section id="keunggulan" class="py-20 bg-gray-900 text-white relative overflow-hidden">
+        <!-- Background decorative -->
+        <div class="absolute inset-0 opacity-10">
+            <svg class="absolute left-0 top-0 h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <polygon fill="currentColor" points="0,100 100,0 100,100"/>
+            </svg>
+        </div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-16">
+                <h2 class="text-primary font-bold tracking-wide uppercase text-sm mb-2">Dampak Positif</h2>
+                <h3 class="text-3xl md:text-4xl font-bold mb-4">Mengapa Beralih ke Smart Farming?</h3>
+                <p class="text-gray-400 max-w-2xl mx-auto">Meningkatkan kesejahteraan hewan sekaligus mendongkrak keuntungan bisnis melalui keputusan berbasis data.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="bg-gray-800 rounded-2xl p-8 border border-gray-700 hover:border-primary/50 transition duration-300">
+                    <div class="w-14 h-14 bg-gray-700 rounded-lg flex items-center justify-center mb-6 text-primary">
+                        <i class="fas fa-chart-pie text-2xl"></i>
+                    </div>
+                    <h4 class="text-xl font-bold mb-3">Peningkatan Produksi</h4>
+                    <p class="text-gray-400">Lingkungan kandang yang optimal mengurangi stres pada kambing, yang secara langsung meningkatkan kuantitas dan kualitas produksi susu hingga 20%.</p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-gray-800 rounded-2xl p-8 border border-gray-700 hover:border-primary/50 transition duration-300 transform md:-translate-y-4">
+                    <div class="w-14 h-14 bg-gray-700 rounded-lg flex items-center justify-center mb-6 text-blue-400">
+                        <i class="fas fa-heart-pulse text-2xl"></i>
+                    </div>
+                    <h4 class="text-xl font-bold mb-3">Deteksi Penyakit Dini</h4>
+                    <p class="text-gray-400">Melalui pemantauan aktivitas dan suhu tubuh individual, sistem dapat mendeteksi gejala awal penyakit (seperti mastitis) sebelum menyebar atau memburuk.</p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-gray-800 rounded-2xl p-8 border border-gray-700 hover:border-primary/50 transition duration-300">
+                    <div class="w-14 h-14 bg-gray-700 rounded-lg flex items-center justify-center mb-6 text-yellow-400">
+                        <i class="fas fa-leaf text-2xl"></i>
+                    </div>
+                    <h4 class="text-xl font-bold mb-3">Efisiensi Sumber Daya</h4>
+                    <p class="text-gray-400">Otomatisasi pemberian pakan, air, dan energi (listrik untuk kipas/lampu) memastikan tidak ada sumber daya yang terbuang sia-sia, menekan biaya operasional.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="kontak" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-3xl shadow-xl overflow-hidden">
+                <div class="flex flex-col lg:flex-row">
+                    <!-- Contact Info -->
+                    <div class="lg:w-2/5 bg-primary p-10 text-white flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-3xl font-bold mb-2">Konsultasikan Kebutuhan Anda</h3>
+                            <p class="text-primary-100 mb-8 opacity-90">Tertarik menerapkan teknologi pintar di peternakan Anda? Tim ahli kami siap membantu menganalisis dan merancang sistem yang tepat.</p>
+                            
+                            <div class="space-y-6">
+                                <div class="flex items-start gap-4">
+                                    <i class="fas fa-map-marker-alt mt-1 text-lg opacity-80"></i>
+                                    <p>Jl. Peternakan Modern No. 123,<br>Kawasan Agro, Jawa Barat</p>
+                                </div>
+                                <div class="flex items-center gap-4">
+                                    <i class="fas fa-phone text-lg opacity-80"></i>
+                                    <p>+62 812 3456 7890</p>
+                                </div>
+                                <div class="flex items-center gap-4">
+                                    <i class="fas fa-envelope text-lg opacity-80"></i>
+                                    <p>hello@capratech.id</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-12 flex gap-4">
+                            <a href="#" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+                            <a href="#" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                            <a href="#" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                        </div>
+                    </div>
+
+                    <!-- Contact Form -->
+                    <div class="lg:w-3/5 p-10">
+                        <form id="contactForm" class="space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap</label>
+                                    <input type="text" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition" placeholder="John Doe" required>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Nomor Telepon/WA</label>
+                                    <input type="tel" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition" placeholder="0812..." required>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Skala Peternakan (Estimasi Populasi)</label>
+                                <select class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition bg-white" required>
+                                    <option>< 50 Ekor</option>
+                                    <option>50 - 200 Ekor</option>
+                                    <option>> 200 Ekor</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Pesan / Pertanyaan</label>
+                                <textarea rows="4" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-primary focus:border-primary outline-none transition resize-none" placeholder="Ceritakan kondisi peternakan Anda..." required></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full bg-dark hover:bg-gray-700 text-white font-bold py-3.5 px-8 rounded-lg transition duration-300 flex justify-center items-center gap-2">
+                                Kirim Pesan <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-8 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-leaf text-primary"></i>
+                <span class="font-bold text-xl tracking-tight text-white">Capra<span class="text-primary">Tech</span></span>
+            </div>
+            <p class="text-sm text-center md:text-left">&copy; 2026 CapraTech Smart Farming. Hak Cipta Dilindungi.</p>
+            <div class="flex gap-4 text-sm">
+                <a href="#" class="hover:text-white transition">Kebijakan Privasi</a>
+                <a href="#" class="hover:text-white transition">Syarat &amp; Ketentuan</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Navbar Scroll Effect ---
+            const navbar = document.getElementById('navbar');
+            const logoText = document.getElementById('logo-text');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('bg-white', 'shadow-md');
+                    navbar.classList.remove('py-2'); // slight padding adjust
+                    logoText.classList.remove('text-white');
+                    logoText.classList.add('text-gray-900');
+                    mobileMenuBtn.classList.remove('text-white');
+                    mobileMenuBtn.classList.add('text-gray-900');
+                    
+                    navLinks.forEach(link => {
+                        link.classList.remove('text-white');
+                        link.classList.add('text-gray-700');
+                    });
+                } else {
+                    navbar.classList.remove('bg-white', 'shadow-md');
+                    logoText.classList.remove('text-gray-900');
+                    logoText.classList.add('text-white');
+                    mobileMenuBtn.classList.remove('text-gray-900');
+                    mobileMenuBtn.classList.add('text-white');
+                    
+                    navLinks.forEach(link => {
+                        link.classList.remove('text-gray-700');
+                        link.classList.add('text-white');
+                    });
+                }
+            });
+
+            // --- Mobile Menu Toggle ---
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileLinks = document.querySelectorAll('.mobile-link');
+
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // Close mobile menu on link click
+            mobileLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+            // --- Fake Real-time Data Simulation ---
+            function updateDashboardData() {
+                // Simulate temp between 25 - 28
+                const temp = (25 + Math.random() * 3).toFixed(1);
+                document.getElementById('temp-val').innerText = `${temp}°C`;
+
+                // Simulate humidity between 65 - 75
+                const humid = Math.floor(65 + Math.random() * 10);
+                document.getElementById('humid-val').innerText = `${humid}%`;
+                
+                // Simulate NH3 between 10 - 14
+                const nh3 = Math.floor(10 + Math.random() * 4);
+                const nh3El = document.getElementById('nh3-val');
+                nh3El.innerText = `${nh3} ppm`;
+                
+                // Alert simulation logic
+                if(nh3 > 13) {
+                    nh3El.classList.remove('text-gray-900');
+                    nh3El.classList.add('text-red-600');
+                } else {
+                    nh3El.classList.remove('text-red-600');
+                    nh3El.classList.add('text-gray-900');
+                }
+            }
+
+            // Update every 5 seconds
+            setInterval(updateDashboardData, 5000);
+
+            // --- Chart.js Initialization ---
+            const ctx = document.getElementById('envChart').getContext('2d');
+            
+            // Generate mock data for the last 24 hours
+            const labels = [];
+            const tempData = [];
+            const humidData = [];
+            
+            let currentHour = new Date().getHours();
+            for(let i = 23; i >= 0; i--) {
+                let hour = (currentHour - i + 24) % 24;
+                labels.push(`${hour}:00`);
+                
+                // Simulate day/night cycle for temp
+                let baseTemp = (hour > 8 && hour < 18) ? 28 : 24;
+                tempData.push(baseTemp + (Math.random() * 2 - 1));
+                
+                // Inverse for humidity loosely
+                let baseHumid = (hour > 8 && hour < 18) ? 60 : 75;
+                humidData.push(baseHumid + (Math.random() * 10 - 5));
+            }
+
+            const envChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Suhu (°C)',
+                            data: tempData,
+                            borderColor: 'rgb(248, 113, 113)', // red-400
+                            backgroundColor: 'rgba(248, 113, 113, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Kelembaban (%)',
+                            data: humidData,
+                            borderColor: 'rgb(96, 165, 250)', // blue-400
+                            backgroundColor: 'rgba(96, 165, 250, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: {
+                            display: false // We built a custom one in HTML
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                            titleColor: '#1f2937',
+                            bodyColor: '#4b5563',
+                            borderColor: '#e5e7eb',
+                            borderWidth: 1,
+                            padding: 10,
+                            boxPadding: 4,
+                            usePointStyle: true,
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                display: false,
+                                drawBorder: false
+                            },
+                            ticks: {
+                                maxTicksLimit: 8,
+                                color: '#9ca3af'
+                            }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Suhu (°C)',
+                                color: '#9ca3af',
+                                font: { size: 10 }
+                            },
+                            grid: {
+                                color: '#f3f4f6',
+                                borderDash: [5, 5]
+                            },
+                            min: 20,
+                            max: 35
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Kelembaban (%)',
+                                color: '#9ca3af',
+                                font: { size: 10 }
+                            },
+                            grid: {
+                                drawOnChartArea: false, // only want the grid lines for one axis to show up
+                            },
+                            min: 40,
+                            max: 100
+                        }
+                    }
+                }
+            });
+
+            // --- Form Submission Handling (Mock) ---
+            document.getElementById('contactForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const btn = this.querySelector('button[type="submit"]');
+                
+                // Loading state
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengirim...';
+                btn.disabled = true;
+                btn.classList.add('opacity-75');
+                
+                // Simulate API call
+                setTimeout(() => {
+                    // Success message
+                    const formContainer = this.parentElement;
+                    formContainer.innerHTML = `
+                        <div class="h-full flex flex-col items-center justify-center text-center p-8 bg-green-50 rounded-xl border border-green-100">
+                            <div class="w-16 h-16 bg-green-100 text-green-500 rounded-full flex items-center justify-center text-3xl mb-4">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <h4 class="text-xl font-bold text-gray-900 mb-2">Pesan Terkirim!</h4>
+                            <p class="text-gray-600">Terima kasih atas ketertarikan Anda. Tim kami akan segera menghubungi Anda melalui kontak yang diberikan.</p>
+                        </div>
+                    `;
+                }, 1500);
+            });
+        });
+    </script>
+</body>
+</html>
+
